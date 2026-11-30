@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE DREAM CAFE</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#173f32;--cream:#f7f3eb;--gold:#c69a55;--dark:#173329}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:#332d26}
+header{background:var(--green);color:white;padding:18px 7%;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.logo{font-family:'Playfair Display',serif;font-size:24px}
+nav a{color:white;text-decoration:none;margin-left:20px;font-size:14px}
+nav a:hover{color:var(--gold)}
+.hero{min-height:550px;display:flex;align-items:center;padding:70px 9%;color:white;background:linear-gradient(90deg,#102d25dd,#102d2522),url('https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=1800') center/cover}
+.hero-content{max-width:580px}
+.eyebrow{color:#e7c28b;letter-spacing:4px;font-size:12px;font-weight:bold}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(42px,7vw,76px);line-height:1.1;margin:20px 0}
+.hero p{font-size:17px;line-height:1.8}
+.btn{display:inline-block;background:var(--gold);color:#1e2b22;padding:14px 25px;border-radius:30px;text-decoration:none;font-weight:bold;margin-top:22px;border:0;cursor:pointer}
+.btn:hover{background:white}
+section{padding:70px 8%}
+.section-title{text-align:center;margin-bottom:38px}
+.section-title span{color:#a77c42;letter-spacing:3px;font-size:12px;font-weight:bold}
+.section-title h2{font-family:'Playfair Display',serif;font-size:38px;margin-top:10px;color:var(--green)}
+.menu-grid,.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
+.menu-card{background:white;border-radius:14px;overflow:hidden;box-shadow:0 5px 22px #493a2512;transition:.3s}
+.menu-card:hover{transform:translateY(-6px)}
+.menu-card img{width:100%;height:210px;object-fit:cover}
+.menu-info{padding:20px}
+.menu-info h3{font-family:'Playfair Display',serif;color:var(--green);font-size:21px}
+.menu-info p{margin:9px 0;color:#777;font-size:14px}
+.price{color:#a77c42;font-weight:bold}
+.story{background:#e9e2d5;display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center}
+.story img{width:100%;height:350px;object-fit:cover;border-radius:14px}
+.story h2{font-family:'Playfair Display',serif;font-size:40px;color:var(--green);margin:12px 0}
+.story p{line-height:1.9;color:#655e54}
+.feature{background:white;padding:30px 20px;border-radius:12px;text-align:center}
+.feature .symbol{font-size:32px}
+.feature h3{color:var(--green);margin:12px 0}
+.feature p{color:#777;font-size:14px;line-height:1.7}
+.dashboard{background:#f1ece2}
+.dashboard-intro{text-align:center;color:#756b5e;margin:-15px 0 30px}
+.upload-area,.table-wrap,.chart-card,.stat-card,.insights{background:white;border-radius:12px;padding:20px}
+.upload-area{display:flex;flex-wrap:wrap;align-items:center;gap:15px;margin-bottom:22px}
+.filters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.filters input,.filters select{padding:12px;border:1px solid #ddd3c4;border-radius:8px;background:white;font:inherit}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin-bottom:22px}
+.stat-card{border-left:4px solid var(--gold)}
+.stat-card p{color:#82796d;font-size:13px}
+.stat-card h3{color:var(--green);font-size:26px;margin-top:10px}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.chart-card h3{color:var(--green);margin-bottom:15px}
+.chart-wrap{height:260px;position:relative}
+.table-wrap{overflow-x:auto;margin-top:22px}
+table{border-collapse:collapse;width:100%;min-width:650px}
+th,td{padding:12px;border-bottom:1px solid #eee7dc;text-align:left;font-size:13px}
+th{background:var(--green);color:white}
+.insights{margin-top:22px;line-height:1.9}
+footer{background:var(--dark);color:white;text-align:center;padding:40px 15px}
+footer h2{font-family:'Playfair Display',serif;margin-bottom:12px}
+footer p{color:#d5d5ca;font-size:14px}
+@media(max-width:750px){
+header{flex-direction:column;gap:15px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+nav a{margin:0}
+.story,.charts{grid-template-columns:1fr}
+section{padding:55px 6%}
+}
+
+.menu-lead{max-width:680px;text-align:center;margin:-18px auto 40px;color:#746c61;line-height:1.7}.menu-category{margin-top:45px}.menu-category>h3{font-family:'Playfair Display',serif;color:var(--green);font-size:28px;margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid #dfd4c3}.visual-menu .menu-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.visual-menu .menu-card img{height:180px}.menu-name-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.menu-name-row h4{font-family:'Playfair Display',serif;color:var(--green);font-size:19px}.menu-name-row .price{white-space:nowrap}.menu-note{text-align:center;color:#81776a;font-size:12px;margin-top:35px}@media(max-width:1000px){.visual-menu .menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.visual-menu .menu-grid{grid-template-columns:1fr}.visual-menu .menu-card img{height:220px}}
+
+.order-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:20px;background:var(--gold);color:#173329;font-size:11px;margin-left:4px}
+.add-cart{width:100%;margin-top:14px;padding:10px 12px;border:0;border-radius:8px;background:var(--green);color:#fff;font-weight:700;cursor:pointer}.add-cart:hover{background:#245746}
+.order-zone{background:#efe8dc}.order-layout{display:grid;grid-template-columns:1.3fr .7fr;gap:24px;max-width:1050px;margin:auto}.cart-card,.checkout-card{background:#fff;border-radius:14px;padding:24px;box-shadow:0 5px 22px #493a2512}.checkout-card h3{font-family:'Playfair Display',serif;color:var(--green);font-size:25px;margin-bottom:18px}.checkout-card label{display:block;font-size:13px;font-weight:700;color:#5d554c;margin:14px 0}.checkout-card input,.checkout-card textarea{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #ddd3c4;border-radius:8px;font:inherit}.order-btn{width:100%}.demo-note{font-size:11px;color:#8a8176;margin-top:12px;text-align:center}.empty-state{text-align:center;color:#82796d;padding:35px 10px}.cart-row{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid #eee7dc}.cart-row h4{color:var(--green)}.cart-row p{font-size:12px;color:#82796d;margin-top:3px}.qty-controls{display:flex;align-items:center;gap:8px}.qty-controls button{width:28px;height:28px;border:1px solid #d9cbb5;background:#fff;border-radius:50%;cursor:pointer}.remove-item{border:0;background:none;color:#a24d43;cursor:pointer;font-size:12px}.cart-total{display:flex;justify-content:space-between;font-size:20px;color:var(--green);padding-top:20px}.orders-section{background:#f8f5ef}.orders-toolbar{max-width:1100px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:center}.orders-toolbar strong{font-size:24px;color:var(--green)}.small-btn,.status-filter,.order-action{border:1px solid #d9cbb5;background:#fff;border-radius:8px;padding:9px 12px;cursor:pointer;font-weight:700;color:var(--green)}.status-filters{display:flex;gap:9px;flex-wrap:wrap;max-width:1100px;margin:0 auto 22px}.status-filter.active{background:var(--green);color:#fff;border-color:var(--green)}.orders-list{max-width:1100px;margin:auto;display:grid;gap:16px}.order-card{background:#fff;border-radius:14px;padding:20px;border-left:5px solid var(--gold);box-shadow:0 4px 18px #493a2510}.order-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start}.order-head h3{color:var(--green)}.order-meta{font-size:12px;color:#82796d;margin-top:5px}.status-pill{font-size:12px;font-weight:700;padding:7px 10px;border-radius:20px;background:#f0eadf}.status-New{background:#fff0c7;color:#765600}.status-Preparing{background:#dceafb;color:#24527a}.status-Ready{background:#dff2e5;color:#28643a}.status-Completed{background:#e8e8e8;color:#626262}.order-items{margin:16px 0;padding:13px;background:#faf8f4;border-radius:9px;font-size:13px;line-height:1.8}.order-bottom{display:flex;justify-content:space-between;gap:15px;align-items:center}.order-actions{display:flex;gap:8px;flex-wrap:wrap}.order-action.primary{background:var(--green);color:#fff;border-color:var(--green)}.order-note{font-size:12px;color:#776f64;margin-top:10px}.toast{position:fixed;right:20px;bottom:20px;background:#173f32;color:#fff;padding:13px 18px;border-radius:9px;opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s;z-index:100}.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:750px){.order-layout{grid-template-columns:1fr}.cart-row{grid-template-columns:1fr auto}.cart-row .remove-item{grid-column:1/-1;text-align:left}.order-head,.order-bottom{flex-direction:column}.orders-toolbar{align-items:flex-start;gap:12px}.order-card{padding:16px}}
+
+/* Premium experience enhancements */
+:root{--mint:#dce9df;--sage:#6d8b78;--ink:#102c23;--red:#a34d45}
+body{overflow-x:hidden}.top-strip{background:#0d2c22;color:#f6ead7;text-align:center;padding:8px 12px;font-size:12px;letter-spacing:.7px}
+header{box-shadow:0 2px 14px #0b261c25}.nav-actions{display:inline-flex;gap:8px;margin-left:14px}.nav-pill{border:1px solid #ffffff55;border-radius:22px;padding:8px 12px!important;margin:0!important}.nav-pill.gold{background:var(--gold);color:#173329;border-color:var(--gold)}
+.promo{display:grid;grid-template-columns:1.1fr .9fr;min-height:420px;background:#dbe8de}.promo-copy{padding:65px 9%;display:flex;flex-direction:column;justify-content:center}.promo-copy h2{font:700 clamp(34px,5vw,58px) 'Playfair Display',serif;color:var(--green);line-height:1.05}.promo-copy p{margin-top:18px;line-height:1.8;max-width:560px}.promo img{width:100%;height:100%;min-height:420px;object-fit:cover}
+.quick-benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:30px 8%;background:white}.quick-benefit{text-align:center;padding:18px}.quick-benefit b{display:block;color:var(--green);margin:8px}.quick-benefit span{font-size:13px;color:#756b5e}
+.menu-toolbar{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:-10px 0 30px}.menu-search{width:min(420px,100%);padding:13px 16px;border:1px solid #d8cfbf;border-radius:28px;font:inherit}.cat-btn{border:1px solid #d8cfbf;background:white;border-radius:24px;padding:11px 15px;cursor:pointer;font-weight:700;color:var(--green)}.cat-btn.active{background:var(--green);color:white}
+.menu-card{position:relative}.heart{position:absolute;right:12px;top:12px;width:38px;height:38px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 12px #0002;font-size:19px;cursor:pointer;z-index:2}.heart.active{color:#a34d45}.menu-card.hidden{display:none}.customize{display:flex;gap:8px;margin:10px 0}.customize select{width:100%;padding:8px;border:1px solid #ddd3c4;border-radius:8px;background:white}.item-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tag{font-size:10px;background:#edf3ee;color:#416452;padding:4px 7px;border-radius:12px}
+.rewards{background:var(--green);color:white;display:grid;grid-template-columns:1fr 1fr;gap:35px;align-items:center}.rewards h2{font:700 44px 'Playfair Display',serif;margin:12px 0}.rewards p{color:#e3e8e4;line-height:1.8}.reward-card{background:#fff;color:#173329;border-radius:20px;padding:28px;box-shadow:0 12px 35px #0002}.reward-card .points{font:700 46px 'Playfair Display',serif;color:#a77c42}.progress{height:10px;background:#e8e1d6;border-radius:20px;overflow:hidden;margin:14px 0}.progress i{display:block;height:100%;background:#c69a55;width:0%}
+.account-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.account-card{background:white;padding:25px;border-radius:14px}.account-card h3{color:var(--green);margin-bottom:10px}.account-card p{color:#766e64;line-height:1.6;font-size:14px}
+.order-progress{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}.progress-step{text-align:center;padding:10px 6px;border-radius:9px;background:#eee8de;color:#887f73;font-size:11px;font-weight:700}.progress-step.done{background:#dce9df;color:#173f32}.track-card{background:white;border-radius:14px;padding:20px;margin:12px 0;box-shadow:0 4px 15px #0000000b}.track-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.track-head strong{color:var(--green)}
+.modal-backdrop{position:fixed;inset:0;background:#0009;z-index:100;display:none;align-items:center;justify-content:center;padding:20px}.modal-backdrop.open{display:flex}.modal{width:min(560px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:28px;position:relative}.modal h2{font:700 30px 'Playfair Display',serif;color:var(--green)}.modal-close{position:absolute;right:16px;top:14px;border:0;background:none;font-size:26px;cursor:pointer}.field{margin-top:15px}.field label{display:block;font-weight:700;margin-bottom:7px}.field input,.field select{width:100%;padding:12px;border:1px solid #d8cfbf;border-radius:8px;font:inherit}.choice-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.choice{border:1px solid #d8cfbf;border-radius:10px;padding:12px;cursor:pointer}.choice input{margin-right:7px}.receipt{background:#f7f3eb;padding:16px;border-radius:10px;margin-top:15px;line-height:1.8}.toast{position:fixed;right:20px;bottom:20px;background:#173f32;color:white;padding:14px 18px;border-radius:10px;z-index:150;transform:translateY(100px);opacity:0;transition:.25s}.toast.show{transform:none;opacity:1}
+.staff-login{background:#102c23;color:white;border-radius:14px;padding:20px;margin-bottom:20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.staff-login input{padding:11px;border:0;border-radius:7px}.staff-locked{filter:blur(5px);pointer-events:none;user-select:none;opacity:.5}.status-new{border-left:5px solid #c69a55}.status-preparing{border-left:5px solid #5b7fa3}.status-ready{border-left:5px solid #4d8b62}.status-completed{border-left:5px solid #888}
+@media(max-width:800px){.promo,.rewards{grid-template-columns:1fr}.promo img{min-height:300px}.quick-benefits,.account-grid{grid-template-columns:1fr}.nav-actions{display:flex;margin:8px 0 0}.order-progress{grid-template-columns:repeat(2,1fr)}}
+
+.owner-only{display:none}.entry-portal{position:fixed;inset:0;z-index:9999;background:url('https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=1800') center/cover;display:flex;align-items:center;justify-content:center;padding:24px}.portal-shade{position:absolute;inset:0;background:linear-gradient(120deg,#102d25ed,#102d25b5)}.portal-card{position:relative;width:min(760px,100%);background:#fffdf8f2;border:1px solid #ffffff80;backdrop-filter:blur(16px);border-radius:28px;padding:42px;box-shadow:0 30px 80px #0006}.portal-brand{font:700 20px 'Playfair Display',serif;color:var(--green);margin-bottom:35px}.portal-kicker{letter-spacing:4px;color:#a77c42;font-size:11px;font-weight:700}.portal-card h1{font:700 clamp(36px,6vw,58px) 'Playfair Display',serif;color:var(--green);margin:10px 0}.portal-card>p{color:#6f675d;line-height:1.7}.portal-choices{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}.portal-choices button{border:1px solid #ded4c4;background:white;border-radius:18px;padding:24px;text-align:left;cursor:pointer;transition:.2s}.portal-choices button:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 10px 28px #0001}.portal-choices b{display:block;color:var(--green);font-size:20px;margin-bottom:8px}.portal-choices span{color:#766e64;line-height:1.5}.owner-login-box{display:none;margin-top:20px;padding:20px;background:#f5efe5;border-radius:16px}.owner-login-box.show{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.owner-login-box label{font-weight:700;color:var(--green);flex:1;min-width:220px}.owner-login-box input{display:block;width:100%;padding:13px;border:1px solid #d8cfbf;border-radius:9px;margin-top:7px;font:inherit}.owner-login-box .btn{margin:0}.login-error{width:100%;color:#a23e35;font-size:13px}.owner-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:0 0 28px}.owner-kpi{background:white;border-radius:16px;padding:22px;border-top:3px solid var(--gold);box-shadow:0 6px 20px #0000000c}.owner-kpi span{display:block;color:#7a7166;font-size:12px;text-transform:uppercase;letter-spacing:1px}.owner-kpi strong{display:block;color:var(--green);font:700 29px 'Playfair Display',serif;margin:8px 0}.owner-kpi small{color:#948a7d}.experience{background:#eee7dc}.gallery-grid{display:grid;grid-template-columns:1.25fr .75fr .75fr;gap:14px;max-width:1150px;margin:auto}.gallery-grid img{width:100%;height:330px;object-fit:cover;border-radius:18px}.experience-copy{max-width:1150px;margin:22px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.experience-copy div{background:#fff;padding:20px;border-radius:14px}.experience-copy strong{display:block;color:var(--green);margin-bottom:7px}.experience-copy span{font-size:13px;color:#766e64;line-height:1.6}.reviews{background:#f9f6f0}.review-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1100px;margin:auto}.review-grid article{background:white;padding:26px;border-radius:16px;box-shadow:0 5px 20px #0000000c}.stars{color:#c69a55;letter-spacing:2px;margin-bottom:14px}.review-grid p{color:#615a52;line-height:1.75;margin-bottom:16px}.review-grid strong{color:var(--green)}.review-note{text-align:center;color:#9a9185;font-size:11px;margin-top:16px}@media(max-width:800px){.portal-card{padding:28px 20px}.portal-choices,.owner-kpis,.review-grid,.experience-copy,.gallery-grid{grid-template-columns:1fr}.gallery-grid img{height:240px}}
+
+/* Assessment completion: insights, recommendation, verification, investor pitch */
+.assessment-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}.insight-card,.recommend-card,.verify-card{background:white;border-radius:16px;padding:22px;box-shadow:0 6px 20px #0000000c}.insight-card span{font-size:11px;letter-spacing:2px;color:#a77c42;font-weight:700}.insight-card h4,.recommend-card h3,.verify-card h3{color:var(--green);margin:8px 0}.insight-card p,.recommend-card p,.verify-card p{color:#6f675d;line-height:1.65;font-size:14px}.recommend-card{margin-top:18px;border-left:5px solid var(--gold)}.verify-card{margin-top:18px}.verify-list{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.verify-pill{background:#f5efe5;border-radius:10px;padding:12px;text-align:center}.verify-pill b{display:block;color:var(--green);font-size:18px}.verify-pill small{color:#81776b}.pitch-slide{margin-top:28px;background:linear-gradient(135deg,#12382d,#1d5845);color:white;border-radius:22px;padding:34px;box-shadow:0 16px 40px #102d2530}.pitch-slide .pitch-kicker{color:#e8c48c;letter-spacing:3px;font-size:11px;font-weight:700}.pitch-slide h3{font:700 36px 'Playfair Display',serif;margin:9px 0}.pitch-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:26px;align-items:start}.pitch-slide p{line-height:1.7;color:#e7eee9}.pitch-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pitch-metric{background:#ffffff12;border:1px solid #ffffff22;border-radius:12px;padding:15px}.pitch-metric strong{display:block;font-size:22px;color:#f1d19d}.pitch-metric span{font-size:11px;color:#d7e1dc}.pitch-foot{margin-top:18px;padding-top:16px;border-top:1px solid #ffffff25;font-size:13px;color:#dce7e1}@media(max-width:800px){.assessment-grid,.verify-list,.pitch-grid{grid-template-columns:1fr}.pitch-metrics{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body><div id="entryPortal" class="entry-portal"><div class="portal-shade"></div><div class="portal-card"><div class="portal-brand">☕ THE DREAM CAFE</div><span class="portal-kicker">WELCOME</span><h1>How would you like to enter?</h1><p>Discover the cafe as a guest, or securely open the private owner command center.</p><div class="portal-choices"><button onclick="enterCustomer()"><b>☕ Customer</b><span>Explore the cafe, menu, reviews, rewards and place an order.</span></button><button onclick="showOwnerLogin()"><b>🔐 Owner</b><span>Access orders, today’s sales, performance and business analytics.</span></button></div><div id="ownerLoginBox" class="owner-login-box"><label>Owner Access Code<input id="ownerAccessCode" type="password" placeholder="Enter private code" onkeydown="if(event.key==='Enter')ownerLogin()"></label><button class="btn" onclick="ownerLogin()">Unlock Owner Dashboard</button><div id="ownerLoginError" class="login-error"></div></div></div></div><div class="top-strip">☕ Freshly brewed • Made to order • Dream Rewards on every purchase</div>
+<header>
+<div class="logo">☕ THE DREAM CAFE</div>
+<nav>
+<a href="#home">Home</a><a href="#menu">Menu</a>
+<a href="#story">Our Story</a><a href="#reviews">Reviews</a><a href="#track">Track Order</a><a href="#order-now">Cart <span id="orderBadge" class="order-badge">0</span></a><a href="#" id="exitPortalLink" onclick="returnToPortal();return false">Switch User</a>
+</nav>
+</header>
+
+<main>
+<section class="hero" id="home">
+<div class="hero-content">
+<span class="eyebrow">WELCOME TO THE DREAM CAFE</span>
+<h1>Fresh Coffee.<br>Fresh Moments.</h1>
+<p>Discover the perfect cup of coffee, delicious flavours and beautiful moments. Your favourite place to relax, refresh and reconnect.</p>
+<a href="#menu" class="btn">Explore Our Menu</a>
+</div>
+</section>
+<section class="promo"><div class="promo-copy"><span class="eyebrow" style="color:#a77c42">SEASONAL FAVOURITE</span><h2>Rose Pistachio Latte</h2><p>Floral rose, nutty pistachio and silky espresso come together in our signature seasonal drink. Crafted fresh, hot or iced.</p><a href="#menu" class="btn">Order the special</a></div><img src="https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=1000" alt="Signature cafe latte"></section><div class="quick-benefits"><div class="quick-benefit">📱<b>Order Ahead</b><span>Build your order and skip the queue.</span></div><div class="quick-benefit">⭐<b>Dream Rewards</b><span>Earn points with every demo order.</span></div><div class="quick-benefit">🥤<b>Made Your Way</b><span>Choose size, milk and extras.</span></div></div>
+
+<section id="menu" class="visual-menu"><div class="section-title"><span>OUR MENU</span><h2>Made to Crave</h2></div><p class="menu-lead">A handpicked selection of cafe favourites — fewer choices, better flavours, and something for every mood.</p><div class="menu-category"><h3>Drinks</h3><div class="menu-grid"><article class="menu-card"><img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=700" alt="Classic Latte" loading="lazy"><div class="menu-info"><div class="menu-name-row"><h4>Classic Latte</h4><span class="price">₹180</span></div><p>Smooth espresso with creamy steamed milk.</p><button class="add-cart" type="button" onclick="addToCart('Classic Latte', 180)">+ Add to Order</button></div></article><article class="menu-card"><img src="https://images.unsplash.com/photo-1534778101976-62847782c213?w=700" alt="Cappuccino" loading="lazy"><div class="menu-info"><div class="menu-name-row"><h4>Cappuccino</h4><span class="price">₹160</span></div><p>Rich espresso crowned with silky milk foam.</p><button class="add-cart" type="button" onclick="addToCart('Cappuccino', 160)">+ Add to Order</button></div></article><article class="menu-card"><img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=700" alt="Cold Coffee" loading="lazy"><div class="menu-info"><div class="menu-name-row"><h4>Cold Coffee</h4><span class="price">₹200</span></div><p>Creamy, chilled and perfect for a refreshing break.</p><button class="add-cart" type="button" onclick="addToCart('Cold Coffee', 200)">+ Add to Order</button></div></article><article class="menu-card"><img src="https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=700" alt="Masala Chai" loading="lazy"><div class="menu-info"><div class="menu-name-row"><h4>Masala Chai</h4><span class="price">₹90</span></div><p>Indian spiced tea brewed warm with milk.</p><button class="add-cart" type="button" onclick="addToCart('Masala Chai', 90)">+ Add to Order</button></div></article></div></div><div class="menu-category"><h3>Food</h3><div class="menu-grid"><article class="menu-card"><img src="https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=700" alt="Paneer Tikka Sandwich" loading="lazy"><div class="menu-info"><div class="menu-name-row"><h4>Paneer Tikka Sandwich</h4><span class="price">₹220</span></div><p>Smoky paneer tikka, vegetables and mint chutney.</p><button class="add-cart" type="button" onclick="addToCart('Paneer Tikka Sandwich', 220)">+ Add to Order</button></div></article><article class="menu-card"><img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=700" alt="Margherita Pizza" loading="lazy"><div class="menu-info"><div class="menu-name-row"><h4>Margherita Pizza</h4><span class="price">₹320</span></div><p>Tomato, basil and melted mozzarella.</p><button class="add-cart" type="button" onclick="addToCart('Margherita Pizza', 320)">+ Add to Order</button></div></article><article class="menu-card"><img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=700" alt="Creamy Alfredo Pasta" loading="lazy"><div class="menu-info"><div class="menu-name-row"><h4>Creamy Alfredo Pasta</h4><span class="price">₹300</span></div><p>Comforting white-sauce pasta finished with herbs.</p><button class="add-cart" type="button" onclick="addToCart('Creamy Alfredo Pasta', 300)">+ Add to Order</button></div></article><article class="menu-card"><img src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=700" alt="Peri Peri Fries" loading="lazy"><div class="menu-info"><div class="menu-name-row"><h4>Peri Peri Fries</h4><span class="price">₹170</span></div><p>Crispy fries tossed in spicy peri peri seasoning.</p><button class="add-cart" type="button" onclick="addToCart('Peri Peri Fries', 170)">+ Add to Order</button></div></article></div></div><div class="menu-category"><h3>Desserts</h3><div class="menu-grid"><article class="menu-card"><img src="https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=700" alt="Brownie & Ice Cream" loading="lazy"><div class="menu-info"><div class="menu-name-row"><h4>Brownie & Ice Cream</h4><span class="price">₹230</span></div><p>Warm chocolate brownie with vanilla ice cream.</p><button class="add-cart" type="button" onclick="addToCart('Brownie & Ice Cream', 230)">+ Add to Order</button></div></article><article class="menu-card"><img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=700" alt="Blueberry Cheesecake" loading="lazy"><div class="menu-info"><div class="menu-name-row"><h4>Blueberry Cheesecake</h4><span class="price">₹280</span></div><p>Creamy cheesecake topped with blueberry compote.</p><button class="add-cart" type="button" onclick="addToCart('Blueberry Cheesecake', 280)">+ Add to Order</button></div></article><article class="menu-card"><img src="https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=700" alt="Tiramisu" loading="lazy"><div class="menu-info"><div class="menu-name-row"><h4>Tiramisu</h4><span class="price">₹290</span></div><p>Coffee-soaked layers with a creamy finish.</p><button class="add-cart" type="button" onclick="addToCart('Tiramisu', 290)">+ Add to Order</button></div></article><article class="menu-card"><img src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?w=700" alt="Nutella Pancakes" loading="lazy"><div class="menu-info"><div class="menu-name-row"><h4>Nutella Pancakes</h4><span class="price">₹270</span></div><p>Fluffy pancakes with chocolate-hazelnut spread.</p><button class="add-cart" type="button" onclick="addToCart('Nutella Pancakes', 270)">+ Add to Order</button></div></article></div></div><div class="menu-category"><h3>Cafe Specials</h3><div class="menu-grid"><article class="menu-card"><img src="https://images.unsplash.com/photo-1511081692775-05d0f180a065?w=700" alt="South Indian Filter Coffee" loading="lazy"><div class="menu-info"><div class="menu-name-row"><h4>South Indian Filter Coffee</h4><span class="price">₹140</span></div><p>Strong decoction coffee served with frothy milk.</p><button class="add-cart" type="button" onclick="addToCart('South Indian Filter Coffee', 140)">+ Add to Order</button></div></article><article class="menu-card"><img src="https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=700" alt="Bun Maska & Cutting Chai" loading="lazy"><div class="menu-info"><div class="menu-name-row"><h4>Bun Maska & Cutting Chai</h4><span class="price">₹180</span></div><p>Buttered bun paired with Mumbai-style cutting chai.</p><button class="add-cart" type="button" onclick="addToCart('Bun Maska & Cutting Chai', 180)">+ Add to Order</button></div></article><article class="menu-card"><img src="https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=700" alt="Chilli Cheese Toast" loading="lazy"><div class="menu-info"><div class="menu-name-row"><h4>Chilli Cheese Toast</h4><span class="price">₹200</span></div><p>Crisp toast loaded with cheese and green chilli.</p><button class="add-cart" type="button" onclick="addToCart('Chilli Cheese Toast', 200)">+ Add to Order</button></div></article><article class="menu-card"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=700" alt="Dream Signature Coffee" loading="lazy"><div class="menu-info"><div class="menu-name-row"><h4>Dream Signature Coffee</h4><span class="price">₹260</span></div><p>House espresso with jaggery caramel and cinnamon.</p><button class="add-cart" type="button" onclick="addToCart('Dream Signature Coffee', 260)">+ Add to Order</button></div></article></div></div><p class="menu-note">Please ask our team about ingredients, allergens and daily availability.</p></section>
+
+
+<section class="order-zone" id="order-now">
+<div class="section-title"><span>CUSTOMER ORDER</span><h2>Your Order</h2></div>
+<div class="order-layout">
+  <div class="cart-card">
+    <div id="cartEmpty" class="empty-state">Your order is empty. Add something delicious from the menu above.</div>
+    <div id="cartItems"></div>
+    <div class="cart-total"><span>Subtotal</span><strong id="cartSubtotal">₹0</strong></div>
+    <div id="couponDiscountRow" class="cart-total" style="display:none;padding-top:8px;font-size:15px;color:#a77c42"><span>Dream Reward Coupon</span><strong>-₹100</strong></div>
+    <div class="cart-total"><span>Total</span><strong id="cartTotal">₹0</strong></div>
+  </div>
+  <div class="checkout-card">
+    <h3>Order Details</h3>
+    <label>Customer Name<input id="customerName" type="text" placeholder="Enter your name"></label>
+    <label>Table / Order Type<input id="tableNumber" type="text" placeholder="e.g. Table 4 or Takeaway"></label>
+    <label>Special Instructions<textarea id="orderNotes" rows="3" placeholder="Less sugar, no onion, etc."></textarea></label>
+    <div id="couponCheckout" style="margin:14px 0;padding:13px;background:#f8f5ef;border-radius:10px;display:none"><label style="margin:0;display:flex;gap:9px;align-items:center"><input id="useRewardCoupon" type="checkbox" style="width:auto;margin:0" onchange="renderCart()"> Use ₹100 Dream Reward coupon (<span id="checkoutCouponCount">0</span> available)</label></div>
+    <button class="btn order-btn" type="button" onclick="placeOrder()">Place Order</button>
+    <p class="demo-note">Front-end demo: orders are saved only in this browser.</p>
+  </div>
+</div>
+</section>
+
+<section class="orders-section owner-only" id="orders">
+<div class="section-title"><span>STAFF VIEW</span><h2>Orders Dashboard</h2></div>
+<div class="orders-toolbar">
+  <div><strong id="activeOrderCount">0</strong><span> Active Orders</span></div>
+  <button class="small-btn" onclick="clearCompleted()">Clear Completed</button>
+</div>
+<div class="status-filters" id="statusFilters">
+<button class="status-filter active" data-status="All" onclick="setOrderFilter('All',this)">All</button>
+<button class="status-filter" data-status="New" onclick="setOrderFilter('New',this)">New</button>
+<button class="status-filter" data-status="Preparing" onclick="setOrderFilter('Preparing',this)">Preparing</button>
+<button class="status-filter" data-status="Ready" onclick="setOrderFilter('Ready',this)">Ready</button>
+<button class="status-filter" data-status="Completed" onclick="setOrderFilter('Completed',this)">Completed</button>
+</div>
+<div id="ordersList" class="orders-list"></div>
+</section>
+
+<div id="toast" class="toast" aria-live="polite"></div>
+<section class="rewards" id="rewards"><div><span class="eyebrow">DREAM REWARDS</span><h2>Every sip gets you closer to a treat.</h2><p>Earn 1 Dream Point for every ₹10 spent in this front-end demo. Every 100 points automatically earns a ₹100 Dream Cafe coupon. Points and coupons are stored locally in this browser.</p><a href="#menu" class="btn">Earn points</a></div><div class="reward-card"><small>YOUR DREAM REWARDS</small><div class="points"><span id="rewardPoints">0</span> ★</div><div class="progress"><i id="rewardBar"></i></div><p id="rewardMessage">100 points until your next ₹100 coupon.</p><div style="margin-top:16px;padding:14px;background:#f7f3eb;border-radius:12px"><b><span id="rewardCouponCount">0</span> × ₹100 coupon(s)</b><p style="margin-top:5px;color:#6f675e;font-size:12px">Apply one coupon to an order at checkout.</p></div></div></section>
+<section id="track"><div class="section-title"><span>ORDER STATUS</span><h2>Track Your Order</h2></div><p class="dashboard-intro">Your recent orders and preparation progress appear here.</p><div id="customerTracking"></div></section>
+<section id="account"><div class="section-title"><span>YOUR DREAM CAFE</span><h2>Account & Favourites</h2></div><div class="account-grid"><div class="account-card"><h3>♡ Favourites</h3><p id="favouriteText">Save menu favourites with the heart button and find them quickly next time.</p></div><div class="account-card"><h3>↻ Order History</h3><p id="historyText">Your completed and active orders are stored on this browser.</p></div><div class="account-card"><h3>★ Rewards</h3><p>Earn 1 point per ₹10 spent. Every 100 points automatically becomes a ₹100 coupon.</p></div></div></section>
+<section id="experience" class="experience"><div class="section-title"><span>INSIDE THE DREAM</span><h2>A Cafe Made for Slow Moments</h2></div><div class="gallery-grid"><img src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=900" alt="Warm cafe interior"><img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=900" alt="Cafe seating"><img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=900" alt="Coffee shop counter"></div><div class="experience-copy"><div><strong>Freshly made</strong><span>Coffee, comfort food and desserts prepared to order.</span></div><div><strong>Stay awhile</strong><span>Warm corners for conversations, study sessions and quiet coffee breaks.</span></div><div><strong>Order your way</strong><span>Dine in, takeaway, customise your drink and track its progress.</span></div></div></section><section id="reviews" class="reviews"><div class="section-title"><span>GUEST LOVE</span><h2>What People Are Saying</h2></div><div class="review-grid"><article><div class="stars">★★★★★</div><p>“The filter coffee and bun maska combo is my favourite. The space feels calm and premium.”</p><strong>— Aarav</strong></article><article><div class="stars">★★★★★</div><p>“Beautiful ambience, quick ordering and the rose pistachio latte is genuinely memorable.”</p><strong>— Meera</strong></article><article><div class="stars">★★★★☆</div><p>“Great place to meet friends. Loved the paneer sandwich and brownie with ice cream.”</p><strong>— Riya</strong></article></div><p class="review-note">Demo reviews shown for website presentation.</p></section><section class="story" id="story">
+<img src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=900" alt="Cafe interior">
+<div><span class="eyebrow">OUR STORY</span><h2>A Little Coffee, A Lot of Happiness.</h2><p>At THE DREAM CAFE, we believe every cup tells a story. Our cafe is a place for meaningful conversations, peaceful moments and freshly prepared favourites. Come in, take a break and make yourself at home.</p><a href="#menu" class="btn">Discover Our Menu</a></div>
+</section>
+
+<section>
+<div class="section-title"><span>WHY CHOOSE US</span><h2>More Than Just Coffee</h2></div>
+<div class="features">
+<div class="feature"><div class="symbol">☕</div><h3>Freshly Brewed</h3><p>Every cup is prepared with care and attention.</p></div>
+<div class="feature"><div class="symbol">🌿</div><h3>Quality Ingredients</h3><p>Thoughtfully selected ingredients in every serving.</p></div>
+<div class="feature"><div class="symbol">♡</div><h3>Cozy Moments</h3><p>A welcoming space to relax and connect.</p></div>
+</div>
+</section>
+
+<section class="dashboard owner-only" id="dashboard">
+<div class="section-title"><span>OWNER COMMAND CENTER</span><h2>Dream Cafe Business Dashboard</h2></div><p class="dashboard-intro">Private business overview. Live browser orders appear here automatically; CSV data can also be analysed below.</p><div class="owner-kpis"><div class="owner-kpi"><span>Today’s Sales</span><strong id="todaySales">₹0</strong><small>from today’s placed orders</small></div><div class="owner-kpi"><span>Today’s Orders</span><strong id="todayOrders">0</strong><small>customer orders today</small></div><div class="owner-kpi"><span>Estimated Profit</span><strong id="todayProfit">₹0</strong><small>demo estimate at 35% margin</small></div><div class="owner-kpi"><span>Avg. Order Value</span><strong id="todayAov">₹0</strong><small>today’s average ticket</small></div><div class="owner-kpi"><span>Active Orders</span><strong id="ownerActive">0</strong><small>not yet completed</small></div><div class="owner-kpi"><span>Best Seller</span><strong id="ownerBest">—</strong><small>by quantity today</small></div></div>
+
+<div class="upload-area">
+<label for="csvFile"><b>Upload Sales CSV:</b></label>
+<input type="file" id="csvFile" accept=".csv">
+<button class="btn" onclick="loadSample()">Load Sample Data</button>
+<button class="btn" onclick="exportCSV()">Download Filtered CSV</button>
+<button class="btn" onclick="downloadSummary()">Download Summary</button>
+</div>
+
+<div class="filters">
+<input type="text" id="search" placeholder="Search product..." oninput="renderDashboard()">
+<select id="productFilter" onchange="renderDashboard()"><option value="">All Products</option></select>
+<select id="dayFilter" onchange="renderDashboard()"><option value="">All Day Types</option><option>Weekday</option><option>Weekend</option></select>
+<select id="timeFilter" onchange="renderDashboard()"><option value="">All Time Periods</option></select>
+<button class="btn" onclick="resetFilters()">Reset Filters</button>
+</div>
+
+<div class="stats">
+<div class="stat-card"><p>Total Revenue</p><h3 id="revenue">₹0</h3></div>
+<div class="stat-card"><p>Total Orders</p><h3 id="ownerOrdersMetric">0</h3></div>
+<div class="stat-card"><p>Items Sold</p><h3 id="items">0</h3></div>
+<div class="stat-card"><p>Average Order Value</p><h3 id="average">₹0</h3></div>
+</div>
+
+<div class="charts">
+<div class="chart-card"><h3>Revenue by Product</h3><div class="chart-wrap"><canvas id="productChart"></canvas></div></div>
+<div class="chart-card"><h3>Revenue by Day Type</h3><div class="chart-wrap"><canvas id="dayChart"></canvas></div></div>
+<div class="chart-card"><h3>Revenue by Time Period</h3><div class="chart-wrap"><canvas id="timeChart"></canvas></div></div>
+<div class="chart-card"><h3>Quantity by Product</h3><div class="chart-wrap"><canvas id="quantityChart"></canvas></div></div>
+</div>
+
+<div class="insights"><h3>Business Insights</h3><p>Automatically generated from the currently filtered sales dataset.</p><div class="assessment-grid"><div class="insight-card"><span>INSIGHT 01</span><h4 id="insight1Title">Waiting for data</h4><p id="insight1">Load or upload sales data to generate this insight.</p></div><div class="insight-card"><span>INSIGHT 02</span><h4 id="insight2Title">Waiting for data</h4><p id="insight2">Load or upload sales data to generate this insight.</p></div><div class="insight-card"><span>INSIGHT 03</span><h4 id="insight3Title">Waiting for data</h4><p id="insight3">Load or upload sales data to generate this insight.</p></div></div></div><div class="recommend-card"><span class="portal-kicker">ACTIONABLE RECOMMENDATION</span><h3 id="recommendTitle">Recommendation will appear here</h3><p id="recommendText">The recommendation updates automatically from the sales pattern.</p></div><div class="verify-card"><span class="portal-kicker">DATASET VERIFICATION</span><h3 id="verifyStatus">Checking dataset...</h3><p id="verifyText">The dashboard checks record count, missing fields, invalid values and duplicate order IDs.</p><div class="verify-list"><div class="verify-pill"><b id="verifyRows">0</b><small>Rows</small></div><div class="verify-pill"><b id="verifyMissing">0</b><small>Missing fields</small></div><div class="verify-pill"><b id="verifyInvalid">0</b><small>Invalid values</small></div><div class="verify-pill"><b id="verifyDuplicates">0</b><small>Duplicate IDs</small></div></div></div><div class="pitch-slide"><span class="pitch-kicker">ONE-SLIDE INVESTOR PITCH</span><div class="pitch-grid"><div><h3>THE DREAM CAFE</h3><p>A premium, digitally enabled neighbourhood cafe combining handcrafted beverages, comfort food and a seamless ordering experience. The concept uses sales data to improve menu decisions, service speed and customer value.</p><div class="pitch-foot" id="pitchOpportunity">Opportunity: build repeat visits through signature products, rewards and data-led promotions.</div></div><div class="pitch-metrics"><div class="pitch-metric"><strong id="pitchRevenue">₹0</strong><span>Dataset Revenue</span></div><div class="pitch-metric"><strong id="pitchOrders">0</strong><span>Sales Records</span></div><div class="pitch-metric"><strong id="pitchAov">₹0</strong><span>Avg. Record Value</span></div><div class="pitch-metric"><strong id="pitchBest">—</strong><span>Top Product</span></div></div></div></div>
+
+<div class="table-wrap">
+<h3 style="color:#173f32;margin-bottom:15px">Sales Records</h3>
+<table>
+<thead><tr><th>Order ID</th><th>Date</th><th>Day Type</th><th>Time Period</th><th>Product</th><th>Quantity</th><th>Unit Price</th><th>Revenue</th></tr></thead>
+<tbody id="salesTable"><tr><td colspan="8">No data loaded yet.</td></tr></tbody>
+</table>
+</div>
+</section>
+</main>
+
+<div class="modal-backdrop" id="customModal"><div class="modal"><button class="modal-close" onclick="closeCustomModal()">×</button><h2>Make it yours</h2><p id="customProduct" style="margin-top:6px;color:#776f64"></p><div class="field"><label>Size</label><select id="customSize"><option value="Regular|0">Regular</option><option value="Large|50">Large +₹50</option></select></div><div class="field"><label>Milk</label><select id="customMilk"><option value="Regular milk|0">Regular milk</option><option value="Oat milk|60">Oat milk +₹60</option><option value="Almond milk|60">Almond milk +₹60</option></select></div><div class="field"><label>Extra</label><select id="customExtra"><option value="No extra|0">No extra</option><option value="Extra espresso shot|50">Extra espresso shot +₹50</option><option value="Vanilla syrup|30">Vanilla syrup +₹30</option><option value="Caramel syrup|30">Caramel syrup +₹30</option></select></div><button class="btn" style="width:100%" onclick="confirmCustomItem()">Add to Order</button></div></div><div class="toast" id="toast"></div><footer>
+<h2>☕ THE DREAM CAFE</h2>
+<p>Fresh Coffee. Fresh Moments.</p>
+<p style="margin-top:12px">Made with love for coffee lovers.</p>
+<p style="margin-top:15px">© 2026 THE DREAM CAFE. All rights reserved.</p>
+</footer>
+
+<script>
+let allData=[];
+let filteredData=[];
+let charts={};
+
+const sampleRows=[
+["1001","2026-01-01","Weekday","Morning","Latte",2,180,360],
+["1002","2026-01-01","Weekday","Afternoon","Cappuccino",1,160,160],
+["1003","2026-01-02","Weekday","Evening","Cold Coffee",2,200,400],
+["1004","2026-01-03","Weekend","Morning","Espresso",2,120,240],
+["1005","2026-01-03","Weekend","Afternoon","Sandwich",1,150,150],
+["1006","2026-01-04","Weekend","Evening","Latte",3,180,540],
+["1007","2026-01-05","Weekday","Morning","Cappuccino",2,160,320],
+["1008","2026-01-05","Weekday","Afternoon","Cold Coffee",1,200,200],
+["1009","2026-01-06","Weekday","Evening","Espresso",1,120,120],
+["1010","2026-01-07","Weekday","Morning","Sandwich",2,150,300],
+["1011","2026-01-08","Weekday","Afternoon","Latte",1,180,180],
+["1012","2026-01-09","Weekday","Evening","Cappuccino",2,160,320],
+["1013","2026-01-10","Weekend","Morning","Cold Coffee",2,200,400],
+["1014","2026-01-11","Weekend","Afternoon","Espresso",3,120,360],
+["1015","2026-01-12","Weekday","Evening","Sandwich",2,150,300]
+];
+
+function normalize(row){
+const get=(...keys)=>{for(const key of keys){if(row[key]!==undefined)return row[key]}return ""};
+const quantity=Number(get("Quantity","quantity"))||0;
+const price=Number(get("UnitPriceINR","Unit Price","unit_price"))||0;
+return {
+id:get("OrderID","Order ID","id"),
+date:get("SampleDate","Date","date"),
+day:get("DayType","Day Type","day"),
+time:get("TimePeriod","Time Period","time"),
+product:get("Product","product"),
+quantity:quantity,
+price:price,
+revenue:Number(get("RevenueINR","Revenue","revenue"))||quantity*price
+};
+}
+
+function loadSample(){
+allData=sampleRows.map(r=>normalize({
+OrderID:r[0],SampleDate:r[1],DayType:r[2],TimePeriod:r[3],
+Product:r[4],Quantity:r[5],UnitPriceINR:r[6],RevenueINR:r[7]
+}));
+setupFilters();
+renderDashboard();
+}
+
+document.getElementById("csvFile").addEventListener("change",function(e){
+const file=e.target.files[0];
+if(!file)return;
+Papa.parse(file,{header:true,skipEmptyLines:true,complete:function(result){
+allData=result.data.map(normalize).filter(r=>r.product);
+setupFilters();
+renderDashboard();
+}});
+});
+
+function setupFilters(){
+const products=[...new Set(allData.map(r=>r.product))].sort();
+const times=[...new Set(allData.map(r=>r.time).filter(Boolean))].sort();
+document.getElementById("productFilter").innerHTML='<option value="">All Products</option>'+products.map(x=>`<option value="${escapeHTML(x)}">${escapeHTML(x)}</option>`).join("");
+document.getElementById("timeFilter").innerHTML='<option value="">All Time Periods</option>'+times.map(x=>`<option value="${escapeHTML(x)}">${escapeHTML(x)}</option>`).join("");
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function renderDashboard(){
+const search=document.getElementById("search").value.toLowerCase();
+const product=document.getElementById("productFilter").value;
+const day=document.getElementById("dayFilter").value;
+const time=document.getElementById("timeFilter").value;
+
+filteredData=allData.filter(r=>
+r.product.toLowerCase().includes(search)&&
+(!product||r.product===product)&&
+(!day||r.day===day)&&
+(!time||r.time===time)
+);
+
+const revenue=filteredData.reduce((s,r)=>s+r.revenue,0);
+const items=filteredData.reduce((s,r)=>s+r.quantity,0);
+const orders=filteredData.length;
+
+document.getElementById("revenue").textContent=money(revenue);
+document.getElementById("ownerOrdersMetric").textContent=orders;
+document.getElementById("items").textContent=items;
+document.getElementById("average").textContent=money(orders?revenue/orders:0);
+
+document.getElementById("salesTable").innerHTML=filteredData.length?
+filteredData.map(r=>`<tr><td>${escapeHTML(r.id)}</td><td>${escapeHTML(r.date)}</td><td>${escapeHTML(r.day)}</td><td>${escapeHTML(r.time)}</td><td>${escapeHTML(r.product)}</td><td>${r.quantity}</td><td>${money(r.price)}</td><td>${money(r.revenue)}</td></tr>`).join("")
+:'<tr><td colspan="8">No matching records.</td></tr>';
+
+const byProduct=groupBy("product","revenue");
+const byDay=groupBy("day","revenue");
+const byTime=groupBy("time","revenue");
+const byQuantity=groupBy("product","quantity");
+
+makeChart("productChart","bar",byProduct);
+makeChart("dayChart","doughnut",byDay);
+makeChart("timeChart","bar",byTime);
+makeChart("quantityChart","bar",byQuantity);
+
+const best=Object.entries(byProduct).sort((a,b)=>b[1]-a[1])[0];
+renderAssessmentInsights(revenue,items,orders,byProduct,byDay,byTime,byQuantity,best);
+}
+
+function renderAssessmentInsights(revenue,items,orders,byProduct,byDay,byTime,byQuantity,best){
+ const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+ if(!filteredData.length){['insight1','insight2','insight3'].forEach(id=>set(id,'No matching data for the selected filters.'));return}
+ const topQty=Object.entries(byQuantity).sort((a,b)=>b[1]-a[1])[0];
+ const topTime=Object.entries(byTime).sort((a,b)=>b[1]-a[1])[0];
+ const topDay=Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0];
+ const productShare=best&&revenue?best[1]/revenue*100:0;
+ set('insight1Title','Top revenue driver');set('insight1',`${best[0]} generates ${money(best[1])}, or ${productShare.toFixed(1)}% of filtered revenue.`);
+ set('insight2Title','Demand pattern');set('insight2',`${topTime[0]} is the strongest time period with ${money(topTime[1])} in revenue; ${topDay[0]} contributes the most by day type at ${money(topDay[1])}.`);
+ set('insight3Title','Volume & ticket size');set('insight3',`${topQty[0]} leads unit demand with ${topQty[1]} items. Average revenue per sales record is ${money(orders?revenue/orders:0)} across ${items} items sold.`);
+ set('recommendTitle',`Prioritise ${best[0]} during ${topTime[0].toLowerCase()} demand`);set('recommendText',`Feature ${best[0]} prominently and bundle it with a complementary food item during ${topTime[0].toLowerCase()} hours. This recommendation is based on its leading revenue contribution and the strongest observed time period.`);
+ const missing=allData.reduce((n,r)=>n+['id','date','day','time','product'].filter(k=>!String(r[k]||'').trim()).length,0);
+ const invalid=allData.filter(r=>!Number.isFinite(Number(r.quantity))||Number(r.quantity)<=0||!Number.isFinite(Number(r.price))||Number(r.price)<0||!Number.isFinite(Number(r.revenue))||Number(r.revenue)<0).length;
+ const ids=allData.map(r=>String(r.id)).filter(Boolean), dup=ids.length-new Set(ids).size;
+ set('verifyRows',allData.length);set('verifyMissing',missing);set('verifyInvalid',invalid);set('verifyDuplicates',dup);
+ const clean=missing===0&&invalid===0&&dup===0;set('verifyStatus',clean?'Dataset checks passed':'Dataset needs review');set('verifyText',clean?'All loaded rows passed the dashboard checks for required fields, numeric validity and duplicate order IDs.':'Review the flagged counts before using the dataset for final conclusions.');
+ set('pitchRevenue',money(revenue));set('pitchOrders',orders);set('pitchAov',money(orders?revenue/orders:0));set('pitchBest',best[0]);set('pitchOpportunity',`Opportunity: use ${best[0]} as a traffic driver and target ${topTime[0].toLowerCase()} demand with bundles, loyalty rewards and repeat-purchase offers.`);
+}
+
+function money(value){
+return "₹"+Number(value).toLocaleString("en-IN",{maximumFractionDigits:2});
+}
+
+function groupBy(field,valueField){
+return filteredData.reduce((obj,r)=>{
+const key=r[field]||"Unknown";
+obj[key]=(obj[key]||0)+r[valueField];
+return obj;
+},{});
+}
+
+function makeChart(id,type,values){
+if(charts[id])charts[id].destroy();
+const ctx=document.getElementById(id);
+charts[id]=new Chart(ctx,{
+type:type,
+data:{
+labels:Object.keys(values),
+datasets:[{
+data:Object.values(values),
+backgroundColor:["#173f32","#c69a55","#8caa91","#b78c72","#6b8272"],
+borderWidth:1
+}]
+},
+options:{
+responsive:true,
+maintainAspectRatio:false,
+plugins:{legend:{display:type==="doughnut"}}
+}
+});
+}
+
+function resetFilters(){
+document.getElementById("search").value="";
+document.getElementById("productFilter").value="";
+document.getElementById("dayFilter").value="";
+document.getElementById("timeFilter").value="";
+renderDashboard();
+}
+
+function downloadFile(content,name,type){
+const blob=new Blob([content],{type:type});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;a.download=name;a.click();
+URL.revokeObjectURL(url);
+}
+
+function exportCSV(){
+const headers=["OrderID","SampleDate","DayType","TimePeriod","Product","Quantity","UnitPriceINR","RevenueINR"];
+const rows=filteredData.map(r=>[r.id,r.date,r.day,r.time,r.product,r.quantity,r.price,r.revenue]);
+const csv=[headers,...rows].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+downloadFile(csv,"dream_cafe_filtered_sales.csv","text/csv");
+}
+
+function downloadSummary(){
+const revenue=filteredData.reduce((s,r)=>s+r.revenue,0);
+const items=filteredData.reduce((s,r)=>s+r.quantity,0);
+const textReport=[
+"THE DREAM CAFE - SALES SUMMARY",
+"Total Orders: "+filteredData.length,
+"Total Items: "+items,
+"Total Revenue: "+money(revenue),
+"Average Order Value: "+money(filteredData.length?revenue/filteredData.length:0)
+].join("\n");
+downloadFile(textReport,"dream_cafe_sales_summary.txt","text/plain");
+}
+
+
+// Front-end-only ordering system. Data persists in this browser via localStorage.
+let cart=[];
+let orderFilter='All';
+function moneyOrder(v){return '₹'+Number(v).toLocaleString('en-IN')}
+function loadOrders(){try{return JSON.parse(localStorage.getItem('dreamCafeOrders')||'[]')}catch(e){return []}}
+function saveOrders(orders){localStorage.setItem('dreamCafeOrders',JSON.stringify(orders));renderOrders();refreshOwnerDashboard()}
+function addToCart(name,price){const item=cart.find(x=>x.name===name);if(item)item.qty++;else cart.push({name,price,qty:1});renderCart();showToast(name+' added to order')}
+function changeQty(index,delta){const item=cart[index];if(!item)return;item.qty+=delta;if(item.qty<=0)cart.splice(index,1);renderCart()}
+function removeCartItem(index){if(index<0||index>=cart.length)return;cart.splice(index,1);renderCart()}
+function getCouponCount(){return Number(localStorage.getItem('dreamCafeCoupons')||0)}
+function getCartSubtotal(){return cart.reduce((s,i)=>s+i.price*i.qty,0)}
+function couponSelected(){const cb=document.getElementById('useRewardCoupon');return !!(cb&&cb.checked&&getCouponCount()>0&&getCartSubtotal()>=100)}
+function renderCart(){const wrap=document.getElementById('cartItems'),empty=document.getElementById('cartEmpty');if(!wrap)return;empty.style.display=cart.length?'none':'block';wrap.innerHTML=cart.map((i,index)=>`<div class="cart-row"><div><h4>${escapeHTML(i.name)}</h4><p>${moneyOrder(i.price)} each</p></div><div class="qty-controls"><button type="button" aria-label="Decrease ${escapeHTML(i.name)} quantity" onclick="changeQty(${index},-1)">−</button><strong>${i.qty}</strong><button type="button" aria-label="Increase ${escapeHTML(i.name)} quantity" onclick="changeQty(${index},1)">+</button></div><button type="button" class="remove-item" onclick="removeCartItem(${index})">Remove</button></div>`).join('');const subtotal=getCartSubtotal(),coupons=getCouponCount(),couponBox=document.getElementById('couponCheckout'),couponCount=document.getElementById('checkoutCouponCount'),cb=document.getElementById('useRewardCoupon');if(couponBox)couponBox.style.display=(cart.length&&coupons>0&&subtotal>=100)?'block':'none';if(couponCount)couponCount.textContent=coupons;if(cb&&(!cart.length||coupons<=0||subtotal<100))cb.checked=false;const discount=couponSelected()?100:0;const sub=document.getElementById('cartSubtotal');if(sub)sub.textContent=moneyOrder(subtotal);const row=document.getElementById('couponDiscountRow');if(row)row.style.display=discount?'flex':'none';document.getElementById('cartTotal').textContent=moneyOrder(Math.max(0,subtotal-discount))}
+function awardDreamRewards(amount){let points=Number(localStorage.getItem('dreamCafePoints')||0);let coupons=getCouponCount();const earned=Math.floor(Number(amount||0)/10);points+=earned;const newCoupons=Math.floor(points/100);if(newCoupons>0){coupons+=newCoupons;points=points%100;localStorage.setItem('dreamCafeCoupons',String(coupons));}localStorage.setItem('dreamCafePoints',String(points));renderRewards();return {earned,newCoupons}}
+function placeOrder(){if(!cart.length){showToast('Please add at least one item');return}const name=document.getElementById('customerName').value.trim();const table=document.getElementById('tableNumber').value.trim();if(!name||!table){showToast('Enter customer name and table/order type');return}const orders=loadOrders();const last=Number(localStorage.getItem('dreamCafeLastOrder')||1000)+1;localStorage.setItem('dreamCafeLastOrder',last);const subtotal=getCartSubtotal(),usedCoupon=couponSelected(),discount=usedCoupon?100:0,total=Math.max(0,subtotal-discount);if(usedCoupon)localStorage.setItem('dreamCafeCoupons',String(Math.max(0,getCouponCount()-1)));const reward=awardDreamRewards(total);const order={id:last,name,table,notes:document.getElementById('orderNotes').value.trim(),items:cart.map(x=>({...x})),subtotal,discount,couponUsed:usedCoupon,total,status:'New',createdAt:new Date().toISOString()};orders.unshift(order);saveOrders(orders);cart=[];renderCart();document.getElementById('customerName').value='';document.getElementById('tableNumber').value='';document.getElementById('orderNotes').value='';const rewardMsg=reward.newCoupons?` • ₹100 coupon earned!`:(reward.earned?` • +${reward.earned} points`:'');showToast('Order #'+last+' placed'+rewardMsg);updatePremiumUI();location.hash='orders'}
+function nextStatus(id){const orders=loadOrders(),o=orders.find(x=>x.id===id);if(!o)return;const flow={New:'Preparing',Preparing:'Ready',Ready:'Completed'};if(flow[o.status])o.status=flow[o.status];saveOrders(orders)}
+function deleteOrder(id){saveOrders(loadOrders().filter(x=>x.id!==id))}
+function setOrderFilter(status,btn){orderFilter=status;document.querySelectorAll('.status-filter').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderOrders()}
+function clearCompleted(){saveOrders(loadOrders().filter(x=>x.status!=='Completed'));showToast('Completed orders cleared')}
+function renderOrders(){const list=document.getElementById('ordersList');if(!list)return;const orders=loadOrders();const active=orders.filter(o=>o.status!=='Completed').length;document.getElementById('activeOrderCount').textContent=active;document.getElementById('orderBadge').textContent=active;const shown=orderFilter==='All'?orders:orders.filter(o=>o.status===orderFilter);if(!shown.length){list.innerHTML='<div class="empty-state">No '+(orderFilter==='All'?'orders yet.':'orders with this status.')+'</div>';return}list.innerHTML=shown.map(o=>{const when=new Date(o.createdAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});const items=o.items.map(i=>`${i.qty} × ${escapeHTML(i.name)} — ${moneyOrder(i.price*i.qty)}`).join('<br>');const next={New:'Start Preparing',Preparing:'Mark Ready',Ready:'Complete Order'}[o.status];return `<article class="order-card"><div class="order-head"><div><h3>Order #${o.id} · ${escapeHTML(o.name)}</h3><div class="order-meta">${escapeHTML(o.table)} · ${when}</div></div><span class="status-pill status-${o.status}">${o.status}</span></div><div class="order-items">${items}</div>${o.notes?`<div class="order-note"><strong>Note:</strong> ${escapeHTML(o.notes)}</div>`:''}<div class="order-bottom"><strong>Total: ${moneyOrder(o.total)}</strong><div class="order-actions">${next?`<button class="order-action primary" onclick="nextStatus(${o.id})">${next}</button>`:''}<button class="order-action" onclick="deleteOrder(${o.id})">Delete</button></div></div></article>`}).join('')}
+function showToast(msg){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2200)}
+
+const OWNER_DEMO_CODE='DREAM2026';
+function hidePortal(){document.getElementById('entryPortal').style.display='none'}
+function enterCustomer(){document.body.dataset.mode='customer';document.querySelectorAll('.owner-only').forEach(x=>x.style.display='none');hidePortal();location.hash='home'}
+function showOwnerLogin(){document.getElementById('ownerLoginBox').classList.add('show');setTimeout(()=>document.getElementById('ownerAccessCode').focus(),50)}
+function ownerLogin(){const code=document.getElementById('ownerAccessCode').value;if(code!==OWNER_DEMO_CODE){document.getElementById('ownerLoginError').textContent='Incorrect owner access code.';return}document.body.dataset.mode='owner';document.querySelectorAll('.owner-only').forEach(x=>x.style.display='block');hidePortal();refreshOwnerDashboard();renderOrders();location.hash='dashboard'}
+function returnToPortal(){document.getElementById('entryPortal').style.display='flex';document.getElementById('ownerAccessCode').value='';document.getElementById('ownerLoginError').textContent='';document.getElementById('ownerLoginBox').classList.remove('show');document.querySelectorAll('.owner-only').forEach(x=>x.style.display='none');}
+function refreshOwnerDashboard(){let os=[];try{os=JSON.parse(localStorage.getItem('dreamCafeOrders')||'[]')}catch(e){};const today=new Date().toDateString();const todays=os.filter(o=>new Date(o.createdAt).toDateString()===today);const sales=todays.reduce((s,o)=>s+Number(o.total||0),0);const active=os.filter(o=>o.status!=='Completed').length;const counts={};todays.forEach(o=>(o.items||[]).forEach(i=>counts[i.name]=(counts[i.name]||0)+Number(i.qty||0)));const best=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};set('todaySales',moneyOrder(sales));set('todayOrders',todays.length);set('todayProfit',moneyOrder(sales*.35));set('todayAov',moneyOrder(todays.length?sales/todays.length:0));set('ownerActive',active);set('ownerBest',best?best[0]:'—')}
+
+renderCart();renderOrders();refreshOwnerDashboard();
+
+
+// Premium front-end experience
+let premiumCat='all', customPending=null;
+function toast(msg){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+function getFavs(){try{return JSON.parse(localStorage.getItem('dreamCafeFavs')||'[]')}catch(e){return[]}}
+function toggleFavourite(e,btn,name){e.stopPropagation();let f=getFavs();if(f.includes(name)){f=f.filter(x=>x!==name);btn.classList.remove('active');btn.textContent='♡';toast('Removed from favourites')}else{f.push(name);btn.classList.add('active');btn.textContent='♥';toast('Saved to favourites')}localStorage.setItem('dreamCafeFavs',JSON.stringify(f));updatePremiumUI()}
+function premiumCategory(cat,btn){premiumCat=cat;document.querySelectorAll('.cat-btn').forEach(x=>x.classList.remove('active'));btn.classList.add('active');filterPremiumMenu()}
+function showFavourites(btn){premiumCat='fav';document.querySelectorAll('.cat-btn').forEach(x=>x.classList.remove('active'));btn.classList.add('active');filterPremiumMenu()}
+function filterPremiumMenu(){const q=(document.getElementById('menuSearch')?.value||'').toLowerCase(),f=getFavs();document.querySelectorAll('.menu-card').forEach(c=>{const n=(c.dataset.name||c.innerText).toLowerCase(),cat=c.dataset.category||'food',title=c.querySelector('h3')?.textContent||'';const ok=(premiumCat==='all'||premiumCat===cat||(premiumCat==='fav'&&f.includes(title)))&&n.includes(q);c.classList.toggle('hidden',!ok)})}
+function updatePremiumUI(){const f=getFavs();document.querySelectorAll('.menu-card').forEach(c=>{const h=c.querySelector('.heart'),name=c.querySelector('h3')?.textContent;if(h&&f.includes(name)){h.classList.add('active');h.textContent='♥'}});const ft=document.getElementById('favouriteText');if(ft)ft.textContent=f.length?`${f.length} saved favourite${f.length===1?'':'s'}: ${f.slice(0,4).join(', ')}${f.length>4?'…':''}`:'Save menu favourites with the heart button and find them quickly next time.';renderRewards();renderTracking()}
+function renderRewards(){const pts=Number(localStorage.getItem('dreamCafePoints')||0),coupons=getCouponCount(),el=document.getElementById('rewardPoints'),bar=document.getElementById('rewardBar'),msg=document.getElementById('rewardMessage'),cc=document.getElementById('rewardCouponCount');if(el)el.textContent=pts;if(bar)bar.style.width=pts+'%';if(cc)cc.textContent=coupons;if(msg)msg.textContent=`${100-pts} points until your next ₹100 coupon.`;const checkoutCount=document.getElementById('checkoutCouponCount');if(checkoutCount)checkoutCount.textContent=coupons}
+function renderTracking(){const box=document.getElementById('customerTracking');if(!box)return;let orders=[];try{orders=JSON.parse(localStorage.getItem('dreamCafeOrders')||'[]')}catch(e){};if(!orders.length){box.innerHTML='<div class="track-card" style="text-align:center;color:#766e64">No orders yet. Add something delicious from the menu.</div>';return}const stages=['New','Preparing','Ready','Completed'];box.innerHTML=orders.slice().reverse().slice(0,5).map(o=>{const st=(o.status||'New').replace(/^./,x=>x.toUpperCase()),idx=Math.max(0,stages.indexOf(st));return `<div class="track-card"><div class="track-head"><strong>Order #${o.id||'—'}</strong><span>${st}</span></div><p style="margin-top:7px;color:#766e64">${o.customer||'Guest'} • ${o.table||o.orderType||'Cafe order'} • ₹${Number(o.total||0).toLocaleString('en-IN')}</p><div class="order-progress">${stages.map((x,i)=>`<div class="progress-step ${i<=idx?'done':''}">${x}</div>`).join('')}</div></div>`}).join('')}
+// Upgrade add buttons to open customization where possible, preserving original addItem.
+document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.menu-card').forEach(card=>{const b=[...card.querySelectorAll('button')].find(x=>x.textContent.includes('Add to Order'));if(!b)return;const h=card.querySelector('h3'),pr=card.querySelector('.price');if(!h||!pr)return;const price=Number((pr.textContent.match(/[\d,]+/)||['0'])[0].replace(/,/g,''));b.onclick=(e)=>{e.preventDefault();openCustomModal(h.textContent,price)};});updatePremiumUI();});
+function openCustomModal(name,price){customPending={name,price};document.getElementById('customProduct').textContent=`${name} • ₹${price}`;document.getElementById('customModal').classList.add('open')}
+function closeCustomModal(){document.getElementById('customModal').classList.remove('open')}
+function confirmCustomItem(){if(!customPending)return;const vals=['customSize','customMilk','customExtra'].map(id=>document.getElementById(id).value.split('|'));const extra=vals.reduce((s,v)=>s+Number(v[1]),0),details=vals.map(v=>v[0]).filter(x=>!x.startsWith('No extra')).join(', '),name=customPending.name+(details?` (${details})`:'');if(typeof addToCart==='function')addToCart(name,customPending.price+extra);else if(typeof addItem==='function')addItem(name,customPending.price+extra);closeCustomModal();toast('Added to your order')}
+
+// Dream Points are awarded directly when an order is placed, preventing duplicate rewards.
+
+// Observe order/status changes and refresh customer tracking/rewards.
+window.addEventListener('storage',updatePremiumUI);setInterval(renderTracking,2500);
+
+loadSample();
+</script>
+</body>
+</html>
